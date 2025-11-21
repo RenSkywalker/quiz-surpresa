@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Surpresa</title>
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #5e4b8b, #302b63, #24243e);
+        color: white;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        text-align: center;
+    }
+
+    #container {
+        width: 90%;
+        max-width: 500px;
+        background: rgba(255,255,255,0.1);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    input {
+        padding: 10px;
+        margin-top: 15px;
+        border-radius: 10px;
+        border: none;
+        width: 80%;
+        font-size: 16px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        border: none;
+        background: #ff69b4;
+        color: white;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #ff2d92;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="container">
+    <h2 id="titulo">Etapa 1</h2>
+    <p id="texto">Há exatamente 365 amanheceres, uma viagem começou sem que os viajantes percebessem o quanto mudariam.</p>
+
+    <input id="resposta" placeholder="Sua resposta">
+    <button onclick="verificar()">Enviar</button>
+</div>
+
+<script>
+let etapa = 1;
+
+function verificar() {
+    const resposta = document.getElementById("resposta").value.trim().toLowerCase();
+
+    if (
+        (etapa === 1 && resposta === "12") ||
+        (etapa === 2 && (resposta === "azul" || resposta === "blue")) ||
+        (etapa === 3 && (resposta === "100")) ||
+        (etapa === 4 && resposta.length === 1)
+    ) {
+        proximaEtapa();
+    } else if (etapa === 5) {
+        // Última etapa não precisa validar
+        proximaEtapa();
+    } else {
+        alert("Hmm... tente novamente.");
+    }
+}
+
+function proximaEtapa() {
+    etapa++;
+    const titulo = document.getElementById("titulo");
+    const texto = document.getElementById("texto");
+    const input = document.getElementById("resposta");
+
+    input.value = "";
+
+    if (etapa === 2) {
+        titulo.textContent = "Etapa 2";
+        texto.textContent = "Doze luas se passaram… e, ainda assim, há algo que continua crescendo — invisível aos olhos, mas sentido em cada detalhe.";
+        input.placeholder = "Cor do céu?";
+    }
+
+    else if (etapa === 3) {
+        titulo.textContent = "Etapa 3";
+        texto.textContent = "Dois corações caminharam lado a lado. Às vezes tropeçaram, às vezes voaram… mas nunca deixaram de caminhar juntos.";
+        input.placeholder = "Qual é maior?";
+    }
+
+    else if (etapa === 4) {
+        titulo.textContent = "Etapa 4";
+        texto.textContent = "Há uma chave escondida… ela abre algo criado por risos, mensagens trocadas tarde da noite e abraços demorados.";
+        input.placeholder = "Primeira letra do seu nome";
+    }
+
+    else if (etapa === 5) {
+        titulo.textContent = "A Revelação";
+        texto.innerHTML = `
+            Agora tudo faz sentido.<br><br>
+            Os 365 amanheceres…<br>
+            As 12 luas…<br>
+            Os dois viajantes…<br>
+            A chave escondida.<br><br>
+
+            Era tudo sobre <strong>nós</strong>.<br><br>
+
+            Hoje completamos <strong>1 ano</strong>, meu amor.<br><br>
+
+            Obrigado por cada riso, cada abraço, cada detalhe que fez deste ano
+            o mais especial da minha vida.<br><br>
+
+            Que este seja apenas o primeiro capítulo de muitos que ainda vamos escrever juntos.<br><br>
+
+            <strong>Feliz 1 ano pra nós 💜</strong>
+        `;
+        
+        // Remove input e botão
+        document.getElementById("resposta").style.display = "none";
+        document.querySelector("button").style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>

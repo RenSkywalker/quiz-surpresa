@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz misterioso</title>
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #5e4b8b, #302b63, #24243e);
+        color: white;
+        margin: 0;
+        text-align: center;
+    }
+
+    #container {
+        width: 90%;
+        max-width: 600px;
+        background: rgba(255,255,255,0.1);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0px 0px 20px rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        margin: 40px auto;
+        display: none;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    #startScreen {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #startScreen button {
+        padding: 15px 30px;
+        font-size: 20px;
+        border: none;
+        border-radius: 15px;
+        background: #ff69b4;
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    #startScreen button:hover {
+        background: #ff2d92;
+    }
+
+    input {
+        padding: 10px;
+        margin-top: 15px;
+        border-radius: 10px;
+        border: none;
+        width: 80%;
+        font-size: 16px;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        border: none;
+        background: #ff69b4;
+        color: white;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #ff2d92;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .midia {
+        margin: 20px 0;
+        border-radius: 15px;
+        max-width: 100%;
+    }
+
+    #confetti-canvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        display: none;
+    }
+
+    /* ===== RESPONSIVIDADE MOBILE ===== */
+@media (max-width: 768px) {
+
+    body {
+        padding: 0;
+        margin: 0;
+    }
+
+    #container {
+        width: 95%;
+        padding: 20px;
+        margin: 20px auto;
+        border-radius: 15px;
+    }
+
+    h1, h2, h3 {
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+
+    p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    #texto {
+        font-size: 1.15rem;
+    }
+
+    #perguntaTexto {
+        font-size: 1.25rem;
+        margin-top: 20px;
+    }
+
+    input {
+        width: 95%;
+        font-size: 1.1rem;
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    button {
+        width: 95%;
+        font-size: 1.2rem;
+        padding: 15px 0;
+        border-radius: 12px;
+    }
+
+    .midia {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 15px;
+    }
+
+    video {
+        max-height: 300px;
+    }
+
+    #startScreen h1 {
+        font-size: 2rem;
+    }
+
+    #startScreen p {
+        font-size: 1.2rem;
+    }
+
+    #startScreen button {
+        width: 80%;
+        padding: 18px;
+        font-size: 1.3rem;
+        border-radius: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- CAPA INICIAL -->
+<div id="startScreen">
+    <h1>Quiz Misterioso</h1>
+    <p>Clique para começar.</p>
+    <button onclick="comecar()">Começar</button>
+</div>
+
+<!-- CONTAINER -->
+<div id="container">
+    <h2 id="titulo">Etapa 1</h2>
+    <p id="texto"></p>
+
+    <h3 id="perguntaTexto"></h3>
+
+    <input id="resposta" placeholder="Digite aqui">
+    <button onclick="verificar()">Enviar</button>
+
+    <div id="midias"></div>
+</div>
+
+<!-- ÁUDIO -->
+<audio id="musica" src="afterglow.mp3"></audio>
+
+<script>
+// CONFIGURAÇÃO DAS ETAPAS
+const etapas = [
+    {
+        titulo: "Etapa 1",
+        texto: "Há exatamente 365 amanheceres, uma viagem começou sem que os viajantes percebessem o quanto mudariam.",
+        pergunta: "Quando vocês estavam em ligação pela primeira vez, o que ele te fez olhar?",
+        respostas: ["ceu", "o ceu", "céu", "o céu"]
+    },
+    {
+        titulo: "Etapa 2",
+        texto: "Doze luas se passaram… e algo invisível cresceu entre dois corações.",
+        pergunta: "Em que dia e mês você conheceu o amor?",
+        respostas: ["21 de novembro", "21 novembro", "21/11"]
+    },
+    {
+        titulo: "Etapa 3",
+        texto: "Dois caminhos se encontraram, e desde então caminham lado a lado.",
+        pergunta: "Qual o nome do homem da sua vida?",
+        respostas: ["renan"]
+    },
+    {
+        titulo: "Etapa 4",
+        texto: "Memórias são como pequenas chaves… e algumas abrem dias inesquecíveis.",
+        pergunta: "Onde foi seu aniversário mais marcante?",
+        respostas: ["bertioga"]
+    },
+
+    // ETAPA 5 (PLACEHOLDER)
+    {
+        titulo: "Etapa 5",
+        texto: "Algumas respostas são intensas demais para serem explicadas… mas vocês sabem bem.",
+        pergunta: "O que te faz gozar, esguichar e ficar louca por ele?",
+        respostas: ["A rola dele"]
+    },
+
+    {
+        titulo: "Etapa 6",
+        texto: "O primeiro encontro sempre guarda algo mágico…",
+        pergunta: "Para onde vocês foram no primeiro encontro?",
+        respostas: ["shopping", "cinema"]
+    },
+    {
+        titulo: "Etapa 7",
+        texto: "Ele sempre teve seus jeitos únicos… inclusive seus hobbies.",
+        pergunta: "Qual o hobby que ele mais gosta?",
+        respostas: ["pescar", "jogar"]
+    },
+
+    // ETAPA 8 (PLACEHOLDER)
+    {
+        titulo: "Etapa 8",
+        texto: "Algumas coisas só vocês dois sabem… e isso basta.",
+        pergunta: "Quantos cm de piroca ele tem?",
+        respostas: ["23 cm"]
+    },
+
+    {
+        titulo: "Etapa 9",
+        texto: "Promessas… algumas são tão fortes que não podem ser quebradas.",
+        pergunta: "Qual é o tipo de promessa mais séria entre vocês?",
+        respostas: ["promessa de dedinho", "de dedinho", "dedinho"]
+    },
+    {
+        titulo: "Etapa 10",
+        texto: "E por fim… aquilo que também faz parte dele.",
+        pergunta: "Qual a banda favorita dele?",
+        respostas: ["twenty one pilots", "21 pilots", "top"]
+    }
+];
+
+let etapaAtual = 0;
+let erros = 0;
+
+// MOSTRAR PRIMEIRA ETAPA
+function carregarEtapa() {
+    const etapa = etapas[etapaAtual];
+
+    document.getElementById("titulo").textContent = etapa.titulo;
+    document.getElementById("texto").textContent = etapa.texto;
+    document.getElementById("perguntaTexto").textContent = etapa.pergunta;
+
+    document.getElementById("resposta").value = "";
+    document.getElementById("midias").innerHTML = "";
+}
+
+// COMEÇAR SITE
+function comecar() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("container").style.display = "block";
+
+    document.getElementById("musica").play();
+    carregarEtapa();
+}
+
+// VERIFICAR RESPOSTA
+function verificar() {
+    const etapa = etapas[etapaAtual];
+    const resp = document.getElementById("resposta").value.trim().toLowerCase();
+
+    if (etapa.respostas.some(r => resp === r.toLowerCase())) {
+        etapaAtual++;
+
+        if (etapaAtual >= etapas.length) {
+            finalizar();
+        } else {
+            carregarEtapa();
+        }
+    } else {
+    erros++;
+
+    if (erros >= 3) {
+        const correta = etapa.respostas[0];
+
+        document.getElementById("perguntaTexto").innerHTML =
+            etapa.pergunta +
+            `<br><br><span style="color:#ffcccc; font-size:18px;">
+                💡 Dica: A resposta correta é <strong>${correta}</strong>
+            </span>`;
+
+        erros = 0; // reseta o contador
+    } else {
+        alert(`Resposta incorreta! Tentativa ${erros} de 3.`);
+        }
+    }
+}
+
+// FINALIZAÇÃO + CONFETES
+function finalizar() {
+    document.getElementById("container").innerHTML = `
+        <h1>Agora tudo faz sentido… 💜</h1>
+
+        <p style="font-size:18px; line-height:1.6;">
+        Ao longo dessas etapas, cada pedacinho de história, cada segredo, cada detalhe…  
+        sempre apontou para uma única coisa: **nós dois**.<br><br>
+
+        365 amanheceres passaram, 12 luas iluminaram nossos dias,  
+        e mesmo assim ainda parece que estamos só começando.<br><br>
+
+        Você foi — e continua sendo — o melhor capítulo que já entrou na minha vida.  
+        Ri contigo, cresci contigo, aprendi contigo… e, principalmente,  
+        **me apaixonei por você mais vezes do que consigo contar**.<br><br>
+
+        Que este primeiro ano seja apenas o prólogo  
+        de uma história linda que ainda vamos escrever juntos.<br><br>
+
+        Obrigado por ser minha parceira, meu conforto, minha alegria,  
+        meu abraço favorito e meu futuro preferido.<br><br>
+
+        <strong>Feliz 1 ano pra nós 💜</strong><br><br>
+        </p>
+
+        <img src="nos.jpeg" class="midia">
+        <video id="videoFinal" src="videonos.mp4" controls class="midia"></video>
+
+        <br><br>
+        <h2>Seu buquê 💐</h2>
+        <img src="bouquet.png" class="midia">
+        <p>Ainda vou te dar seu buquê, mas por enquanto… este é o único que consigo te dar.</p>
+    `;
+
+    iniciarConfete();
+
+    // Controle da música quando o vídeo existe
+const video = document.getElementById("videoFinal");
+const musica = document.getElementById("musica");
+
+// Pausar música quando o vídeo começar
+video.addEventListener("play", () => {
+    musica.pause();
+});
+
+// Quando ela pausar o vídeo → música volta
+video.addEventListener("pause", () => {
+    musica.play();
+});
+
+// Quando o vídeo terminar → música volta
+video.addEventListener("ended", () => {
+    musica.play();
+ });
+}
+
+// CONFETES (ANIMAÇÃO)
+function iniciarConfete() {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Ajusta o tamanho do canvas ANTES de gerar confetes
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    canvas.style.display = "block";
+
+    let confetes = [];
+
+    // Gera confetes por toda a largura da tela
+    for (let i = 0; i < 300; i++) {
+        confetes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 2 + 1,
+            tilt: Math.random() * 10 - 10
+        });
+    }
+
+    function desenhar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confetes.forEach((c, i) => {
+            ctx.beginPath();
+            ctx.fillStyle = `hsl(${Math.random()*360}, 80%, 60%)`;
+            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2, true);
+            ctx.fill();
+
+            // movimento vertical + leve movimento horizontal
+            c.y += c.d;
+            c.x += Math.sin(i + c.y * 0.01) * 0.8;
+
+            // recicla confete quando sai da tela
+            if (c.y > canvas.height) {
+                c.y = -10;
+                c.x = Math.random() * canvas.width;
+            }
+        });
+
+        requestAnimationFrame(desenhar);
+    }
+
+    desenhar();
+}
+</script>
+
+</body>
+</html>
